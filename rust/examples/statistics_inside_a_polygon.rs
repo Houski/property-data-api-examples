@@ -64,15 +64,18 @@ fn main() {
     let polygon = points.join(",");
 
     // Two statistics in one request. In a batch, every parameter carries the agg0_, agg1_
-    // prefix of its statistic. Only polygon and price_quote stay bare.
+    // prefix of its statistic. Only polygon and price_quote stay bare. Each statistic also names
+    // the country the polygon is in, since a polygon alone does not name a place.
     let answer: AggregateAnswer = houski(
         "aggregate",
         &[
             ("polygon", polygon.as_str()),
             ("agg0_field", "property_id"),
             ("agg0_aggregation", "count"),
+            ("agg0_country_abbreviation", "ca"),
             ("agg1_field", "estimate_list_price"),
             ("agg1_aggregation", "median"),
+            ("agg1_country_abbreviation", "ca"),
         ],
     );
 

@@ -16,13 +16,16 @@ API_URL="${HOUSKI_API_URL:-https://api.houski.ca}"
 POLYGON="51.05_-114.09,51.05_-114.05,51.03_-114.05,51.03_-114.09"
 
 # Two statistics in one request. In a batch, every parameter carries the agg0_, agg1_
-# prefix of its statistic. Only polygon and price_quote stay bare.
+# prefix of its statistic. Only polygon and price_quote stay bare. Each statistic also names
+# the country the polygon is in, since a polygon alone does not name a place.
 curl --silent --show-error --fail-with-body --get "$API_URL/aggregate" \
   --data-urlencode "api_key=$HOUSKI_API_KEY" \
   --data-urlencode "polygon=$POLYGON" \
   --data-urlencode "agg0_field=property_id" \
   --data-urlencode "agg0_aggregation=count" \
+  --data-urlencode "agg0_country_abbreviation=ca" \
   --data-urlencode "agg1_field=estimate_list_price" \
-  --data-urlencode "agg1_aggregation=median"
+  --data-urlencode "agg1_aggregation=median" \
+  --data-urlencode "agg1_country_abbreviation=ca"
 
 # The answer can be piped through jq to read it, for example | jq .data

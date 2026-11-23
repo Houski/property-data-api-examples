@@ -50,13 +50,16 @@ const CORNERS: [number, number][] = [[51.050, -114.090], [51.050, -114.050], [51
 const polygon = CORNERS.map(([latitude, longitude]) => `${latitude}_${longitude}`).join(",");
 
 // Two statistics in one request. In a batch, every parameter carries the agg0_, agg1_
-// prefix of its statistic. Only polygon and price_quote stay bare.
+// prefix of its statistic. Only polygon and price_quote stay bare. Each statistic also names
+// the country the polygon is in, since a polygon alone does not name a place.
 const answer = await houski<AggregateAnswer>("aggregate", {
   polygon: polygon,
   agg0_field: "property_id",
   agg0_aggregation: "count",
+  agg0_country_abbreviation: "ca",
   agg1_field: "estimate_list_price",
   agg1_aggregation: "median",
+  agg1_country_abbreviation: "ca",
 });
 
 const count = answer.data[0];
