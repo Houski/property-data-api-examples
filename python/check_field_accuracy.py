@@ -6,10 +6,6 @@ is one field in one place: the share of values read from a public record
 (document), observed, entered by a user or inferred by Houski, and how the
 values Houski fills from nearby homes did on a test against known values.
 
-/accuracy measures every field that has a _source field of its own. The
-estimated prices (the estimate_* fields) have none, so they are not in it. The
-accuracy of the valuation models behind them is on https://www.houski.ca/avm-info
-
 Usage: python check_field_accuracy.py ca ab calgary
 """
 

@@ -16,10 +16,6 @@
 # A city with too few test homes for a field is answered with its province's
 # row, and that row's resolution says province.
 #
-# /accuracy measures every field that has a _source field of its own. The
-# estimated prices (the estimate_* fields) have none, so they are not in it. The
-# accuracy of the valuation models behind them is on https://www.houski.ca/avm-info
-#
 # Usage: ./check_field_accuracy.sh ca ab calgary
 
 set -euo pipefail
