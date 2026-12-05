@@ -3,9 +3,9 @@ Return only values from public records with the Houski property data API.
 
 Houski infers a value where no record states it, so nearly every home has
 one. Many fields have a matching _source field that says where the value came
-from: a link to the public record it was read from, Observed, Inferred or
-User. exclude=inferred leaves the inferred values out of the answer, and a
-value that is left out is not billed.
+from: a link to the public record it was read from (a document value),
+Observed, User or Inferred. exclude=inferred leaves the inferred values out
+of the answer, and a value that is left out is not billed.
 
 Usage: node public_record_values_only.ts
 
@@ -69,8 +69,8 @@ const answer = await houski<PropertiesAnswer<MeasuredHome>>("properties", {
   province_abbreviation: "tx",
   city: "austin",
   select: "interior_sq_m,interior_sq_m_source",
-  // inferred leaves out the values Houski worked out. exclude=inferred,observed
-  // keeps only the values read from a linked public record.
+  // inferred leaves out the values Houski worked out. exclude=inferred,observed,user
+  // keeps only the document values, read from a linked public record.
   exclude: "inferred",
   results_per_page: 5,
 });
