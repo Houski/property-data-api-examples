@@ -9,8 +9,9 @@
 # Houski fills from nearby homes did on a test against known values: correct_percent
 # for a field filled with its most common value nearby, median_absolute_error
 # and median_error_percent for one filled with its median, each beside a
-# baseline_ key for the plain guess of the whole place. Every _percent key is a
-# fraction from 0 to 1. https://www.houski.ca/api-documentation/accuracy
+# baseline_ key: the same if every home got the place's most common value or
+# median instead. Every _percent key is a fraction from 0 to 1.
+# https://www.houski.ca/api-documentation/accuracy
 # explains how every key is worked out.
 #
 # A city with too few test homes for a field is answered with its province's

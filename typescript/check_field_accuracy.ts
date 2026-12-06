@@ -127,7 +127,8 @@ for (const row of answer.data) {
 
   // The accuracy keys describe the values Houski fills from nearby homes. A tenth of the known values is
   // hidden, filled from nearby homes, and compared with the real value. The baseline is the
-  // plain guess for the whole place, so the gap to it is what filling from nearby homes adds.
+  // accuracy if every home got the place's most common value or median instead, so the gap
+  // to it shows how much filling from nearby homes improves on that.
   if (row.test_properties_filled === 0) {
     console.log("  No test home was filled here, so the fill is not measured.");
   } else if (row.aggregation === "mode") {
