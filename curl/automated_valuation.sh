@@ -4,7 +4,10 @@
 # Finds a home by its address, quotes the valuation for free, and runs it only
 # when --yes is given, because a valuation costs $5.00. The valuation holds the
 # estimated sale price, list price and monthly rent, each with a confidence
-# score, plus warning flags and a link to a report.
+# score, plus warning flags and a link to a report. For a house, townhouse or
+# duplex in Canada or the United States it also holds the estimated rebuild
+# cost: what it would cost today to build the home new on the land it sits on,
+# without the price of the land. It is null for every other home.
 #
 # This script needs jq, which reads the property_id out of the first answer.
 #

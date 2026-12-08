@@ -3,7 +3,10 @@
 //! Finds a home by its address, quotes the valuation for free, and runs it only
 //! when --yes is given, because a valuation costs $5.00. The valuation holds the
 //! estimated sale price, list price and monthly rent, each with a confidence
-//! score, plus warning flags and a link to a report.
+//! score, plus warning flags and a link to a report. For a house, townhouse or
+//! duplex in Canada or the United States it also holds the estimated rebuild
+//! cost: what it would cost today to build the home new on the land it sits on,
+//! without the price of the land. It is null for every other home.
 //!
 //! Usage: cargo run -r --example automated_valuation -- "100 main calgary"
 //!        cargo run -r --example automated_valuation -- "100 main calgary" --yes
@@ -86,10 +89,12 @@ struct Valuation {
     estimate_sale_price: SingleValuation,
     estimate_list_price: SingleValuation,
     estimate_rent_monthly: SingleValuation,
+    // The estimated rebuild cost, null for a home other than a house, townhouse or duplex in Canada or the United States.
+    estimate_replacement_cost: Option<SingleValuation>,
     property_warning_flags: Vec<WarningFlag>,
 }
 
-// One of the three valuations of a home.
+// One of the valuations of a home.
 #[derive(Deserialize)]
 struct SingleValuation {
     value: f64,
@@ -138,6 +143,10 @@ fn main() {
     println!("estimate_sale_price: {} (confidence {})", valuation.estimate_sale_price.value, valuation.estimate_sale_price.confidence_score);
     println!("estimate_list_price: {} (confidence {})", valuation.estimate_list_price.value, valuation.estimate_list_price.confidence_score);
     println!("estimate_rent_monthly: {} (confidence {})", valuation.estimate_rent_monthly.value, valuation.estimate_rent_monthly.confidence_score);
+    match &valuation.estimate_replacement_cost {
+        Some(rebuild_cost) => println!("estimate_replacement_cost: {} (confidence {})", rebuild_cost.value, rebuild_cost.confidence_score),
+        None => println!("estimate_replacement_cost: none for this home"),
+    }
     for flag in &valuation.property_warning_flags {
         println!("Warning, {}: {}", flag.warning, flag.description);
     }

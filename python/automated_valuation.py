@@ -3,7 +3,10 @@
 Finds a home by its address, quotes the valuation for free, and runs it only
 when --yes is given, because a valuation costs $5.00. The valuation holds the
 estimated sale price, list price and monthly rent, each with a confidence
-score, plus warning flags and a link to a report.
+score, plus warning flags and a link to a report. For a house, townhouse or
+duplex in Canada or the United States it also holds the estimated rebuild
+cost: what it would cost today to build the home new on the land it sits on,
+without the price of the land. It is null for every other home.
 
 Usage: python automated_valuation.py "100 main calgary"
        python automated_valuation.py "100 main calgary" --yes
@@ -12,7 +15,7 @@ Usage: python automated_valuation.py "100 main calgary"
 import json
 import os
 import sys
-from typing import Any, TypedDict
+from typing import Any, Optional, TypedDict
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -58,7 +61,7 @@ class SearchAnswer(AnswerEnvelope):
     result_total: int
 
 
-# One of the three valuations of a home.
+# One of the valuations of a home.
 class SingleValuation(TypedDict):
     value: float
     confidence_score: float
@@ -76,6 +79,8 @@ class Valuation(TypedDict):
     estimate_sale_price: SingleValuation
     estimate_list_price: SingleValuation
     estimate_rent_monthly: SingleValuation
+    # The estimated rebuild cost, None for a home other than a house, townhouse or duplex in Canada or the United States.
+    estimate_replacement_cost: Optional[SingleValuation]
     property_warning_flags: list[WarningFlag]
 
 
@@ -108,6 +113,11 @@ valuation: Valuation = answer["data"]
 print(f"Valued on {valuation['valuation_date']}")
 for field in ["estimate_sale_price", "estimate_list_price", "estimate_rent_monthly"]:
     print(f"{field}: {valuation[field]['value']} (confidence {valuation[field]['confidence_score']})")
+rebuild_cost = valuation.get("estimate_replacement_cost")
+if rebuild_cost is None:
+    print("estimate_replacement_cost: none for this home")
+else:
+    print(f"estimate_replacement_cost: {rebuild_cost['value']} (confidence {rebuild_cost['confidence_score']})")
 for flag in valuation["property_warning_flags"]:
     print(f"Warning, {flag['warning']}: {flag['description']}")
 print(f"Report: {answer['url']}")

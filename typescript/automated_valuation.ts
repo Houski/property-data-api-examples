@@ -4,7 +4,10 @@ Get an automated valuation of a home with the Houski property data API.
 Finds a home by its address, quotes the valuation for free, and runs it only
 when --yes is given, because a valuation costs $5.00. The valuation holds the
 estimated sale price, list price and monthly rent, each with a confidence
-score, plus warning flags and a link to a report.
+score, plus warning flags and a link to a report. For a house, townhouse or
+duplex in Canada or the United States it also holds the estimated rebuild
+cost: what it would cost today to build the home new on the land it sits on,
+without the price of the land. It is null for every other home.
 
 Usage: node automated_valuation.ts "100 main calgary"
        node automated_valuation.ts "100 main calgary" --yes
@@ -54,7 +57,7 @@ interface SearchAnswer<Row> extends AnswerEnvelope {
   result_total: number;
 }
 
-// One of the three valuations of a home.
+// One of the valuations of a home.
 interface SingleValuation {
   value: number;
   confidence_score: number;
@@ -67,6 +70,8 @@ interface Valuation {
   estimate_sale_price: SingleValuation;
   estimate_list_price: SingleValuation;
   estimate_rent_monthly: SingleValuation;
+  // The estimated rebuild cost, null for a home other than a house, townhouse or duplex in Canada or the United States.
+  estimate_replacement_cost: SingleValuation | null;
   property_warning_flags: { warning: string; description: string }[];
 }
 
@@ -103,6 +108,12 @@ const valuation = answer.data;
 console.log(`Valued on ${valuation.valuation_date}`);
 for (const field of ["estimate_sale_price", "estimate_list_price", "estimate_rent_monthly"] as const) {
   console.log(`${field}: ${valuation[field].value} (confidence ${valuation[field].confidence_score})`);
+}
+const rebuildCost = valuation.estimate_replacement_cost;
+if (rebuildCost === null) {
+  console.log("estimate_replacement_cost: none for this home");
+} else {
+  console.log(`estimate_replacement_cost: ${rebuildCost.value} (confidence ${rebuildCost.confidence_score})`);
 }
 for (const flag of valuation.property_warning_flags) {
   console.log(`Warning, ${flag.warning}: ${flag.description}`);
