@@ -4,7 +4,9 @@ Get an automated valuation of a home with the Houski property data API.
 Finds a home by its address, quotes the valuation for free, and runs it only
 when --yes is given, because a valuation costs $5.00. The valuation holds the
 estimated sale price, list price and monthly rent, each with a confidence
-score, plus warning flags and a link to a report. For a house, townhouse or
+score and a confidence data score (how much of what its model relies on for
+this home comes from recorded facts rather than estimates), plus warning
+flags and a link to a report. For a house, townhouse or
 duplex in Canada or the United States it also holds the estimated rebuild
 cost: what it would cost today to build the home new on the land it sits on,
 without the price of the land. It is null for every other home.
@@ -57,10 +59,21 @@ interface SearchAnswer<Row> extends AnswerEnvelope {
   result_total: number;
 }
 
-// One of the valuations of a home.
+// One of the valuations of a home. confidence_data_score, from 0 to 100, is the
+// share of what the valuing model relies on for this home that comes from
+// recorded facts rather than estimates. A valuation with no estimate leaves it out.
 interface SingleValuation {
   value: number;
   confidence_score: number;
+  confidence_data_score?: number;
+}
+
+// The confidence score and, where the valuation has one, the confidence data score.
+function confidences(valuation: SingleValuation): string {
+  if (valuation.confidence_data_score === undefined) {
+    return `confidence ${valuation.confidence_score}`;
+  }
+  return `confidence ${valuation.confidence_score}, confidence data score ${valuation.confidence_data_score}`;
 }
 
 // The valuation itself. It holds more keys than these, such as the facts of the home, a price history and the area's scores.
@@ -107,13 +120,13 @@ const valuation = answer.data;
 
 console.log(`Valued on ${valuation.valuation_date}`);
 for (const field of ["estimate_sale_price", "estimate_list_price", "estimate_rent_monthly"] as const) {
-  console.log(`${field}: ${valuation[field].value} (confidence ${valuation[field].confidence_score})`);
+  console.log(`${field}: ${valuation[field].value} (${confidences(valuation[field])})`);
 }
 const rebuildCost = valuation.estimate_replacement_cost;
 if (rebuildCost === null) {
   console.log("estimate_replacement_cost: none for this home");
 } else {
-  console.log(`estimate_replacement_cost: ${rebuildCost.value} (confidence ${rebuildCost.confidence_score})`);
+  console.log(`estimate_replacement_cost: ${rebuildCost.value} (${confidences(rebuildCost)})`);
 }
 for (const flag of valuation.property_warning_flags) {
   console.log(`Warning, ${flag.warning}: ${flag.description}`);

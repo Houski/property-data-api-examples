@@ -3,7 +3,9 @@
 //! Finds a home by its address, quotes the valuation for free, and runs it only
 //! when --yes is given, because a valuation costs $5.00. The valuation holds the
 //! estimated sale price, list price and monthly rent, each with a confidence
-//! score, plus warning flags and a link to a report. For a house, townhouse or
+//! score and a confidence data score (how much of what its model relies on for
+//! this home comes from recorded facts rather than estimates), plus warning
+//! flags and a link to a report. For a house, townhouse or
 //! duplex in Canada or the United States it also holds the estimated rebuild
 //! cost: what it would cost today to build the home new on the land it sits on,
 //! without the price of the land. It is null for every other home.
@@ -94,11 +96,24 @@ struct Valuation {
     property_warning_flags: Vec<WarningFlag>,
 }
 
-// One of the valuations of a home.
+// One of the valuations of a home. confidence_data_score, from 0 to 100, is the
+// share of what the valuing model relies on for this home that comes from
+// recorded facts rather than estimates. A valuation with no estimate leaves it out.
 #[derive(Deserialize)]
 struct SingleValuation {
     value: f64,
     confidence_score: f64,
+    confidence_data_score: Option<f64>,
+}
+
+impl SingleValuation {
+    /// The confidence score and, where the valuation has one, the confidence data score.
+    fn confidences(&self) -> String {
+        match self.confidence_data_score {
+            Some(data_score) => format!("confidence {}, confidence data score {}", self.confidence_score, data_score),
+            None => format!("confidence {}", self.confidence_score),
+        }
+    }
 }
 
 /// One warning about the home or its valuation.
@@ -140,11 +155,11 @@ fn main() {
     let valuation = &answer.data;
 
     println!("Valued on {}", valuation.valuation_date);
-    println!("estimate_sale_price: {} (confidence {})", valuation.estimate_sale_price.value, valuation.estimate_sale_price.confidence_score);
-    println!("estimate_list_price: {} (confidence {})", valuation.estimate_list_price.value, valuation.estimate_list_price.confidence_score);
-    println!("estimate_rent_monthly: {} (confidence {})", valuation.estimate_rent_monthly.value, valuation.estimate_rent_monthly.confidence_score);
+    println!("estimate_sale_price: {} ({})", valuation.estimate_sale_price.value, valuation.estimate_sale_price.confidences());
+    println!("estimate_list_price: {} ({})", valuation.estimate_list_price.value, valuation.estimate_list_price.confidences());
+    println!("estimate_rent_monthly: {} ({})", valuation.estimate_rent_monthly.value, valuation.estimate_rent_monthly.confidences());
     match &valuation.estimate_replacement_cost {
-        Some(rebuild_cost) => println!("estimate_replacement_cost: {} (confidence {})", rebuild_cost.value, rebuild_cost.confidence_score),
+        Some(rebuild_cost) => println!("estimate_replacement_cost: {} ({})", rebuild_cost.value, rebuild_cost.confidences()),
         None => println!("estimate_replacement_cost: none for this home"),
     }
     for flag in &valuation.property_warning_flags {

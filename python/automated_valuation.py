@@ -3,7 +3,9 @@
 Finds a home by its address, quotes the valuation for free, and runs it only
 when --yes is given, because a valuation costs $5.00. The valuation holds the
 estimated sale price, list price and monthly rent, each with a confidence
-score, plus warning flags and a link to a report. For a house, townhouse or
+score and a confidence data score (how much of what its model relies on for
+this home comes from recorded facts rather than estimates), plus warning
+flags and a link to a report. For a house, townhouse or
 duplex in Canada or the United States it also holds the estimated rebuild
 cost: what it would cost today to build the home new on the land it sits on,
 without the price of the land. It is null for every other home.
@@ -61,10 +63,24 @@ class SearchAnswer(AnswerEnvelope):
     result_total: int
 
 
-# One of the valuations of a home.
-class SingleValuation(TypedDict):
+class _SingleValuationRequired(TypedDict):
     value: float
     confidence_score: float
+
+
+# One of the valuations of a home. confidence_data_score, from 0 to 100, is the
+# share of what the valuing model relies on for this home that comes from
+# recorded facts rather than estimates. A valuation with no estimate leaves it out.
+class SingleValuation(_SingleValuationRequired, total=False):
+    confidence_data_score: float
+
+
+def confidences(valuation: SingleValuation) -> str:
+    """The confidence score and, where the valuation has one, the confidence data score."""
+    data_score = valuation.get("confidence_data_score")
+    if data_score is None:
+        return f"confidence {valuation['confidence_score']}"
+    return f"confidence {valuation['confidence_score']}, confidence data score {data_score}"
 
 
 class WarningFlag(TypedDict):
@@ -112,12 +128,12 @@ valuation: Valuation = answer["data"]
 
 print(f"Valued on {valuation['valuation_date']}")
 for field in ["estimate_sale_price", "estimate_list_price", "estimate_rent_monthly"]:
-    print(f"{field}: {valuation[field]['value']} (confidence {valuation[field]['confidence_score']})")
+    print(f"{field}: {valuation[field]['value']} ({confidences(valuation[field])})")
 rebuild_cost = valuation.get("estimate_replacement_cost")
 if rebuild_cost is None:
     print("estimate_replacement_cost: none for this home")
 else:
-    print(f"estimate_replacement_cost: {rebuild_cost['value']} (confidence {rebuild_cost['confidence_score']})")
+    print(f"estimate_replacement_cost: {rebuild_cost['value']} ({confidences(rebuild_cost)})")
 for flag in valuation["property_warning_flags"]:
     print(f"Warning, {flag['warning']}: {flag['description']}")
 print(f"Report: {answer['url']}")
